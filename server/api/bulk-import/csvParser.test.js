@@ -1093,14 +1093,14 @@ describe('validateRows', () => {
 
   // --- Optional "Precio Original" column (listing originalPrice) ---
 
-  describe('"Precio Original" column', () => {
+  describe.each(['Precio Original', 'Precio Original (MXN)'])('"%s" column', header => {
     const parseWith = (headers, values) => {
       // A spreadsheet quotes any field containing a comma on export.
       const cells = values.map(v => (v.includes(',') ? `"${v}"` : v));
       return parseCsv(buildCsv(headers, cells));
     };
     const withOriginalPrice = value =>
-      parseWith(['title', 'description', 'price', 'Precio Original'], ['A', 'B', '450', value]);
+      parseWith(['title', 'description', 'price', header], ['A', 'B', '450', value]);
     const validate = ({ rows, headerMap }) =>
       validateRows(rows, new Map(), { ignoreImages: true, headerMap });
 
@@ -1125,13 +1125,13 @@ describe('validateRows', () => {
     it('rejects a malformed value, naming the column', () => {
       const result = validate(withOriginalPrice('abc'));
       expect(result.valid).toBe(false);
-      expect(result.errors[0]).toMatch(/"Precio Original" debe ser un número positivo/);
+      expect(result.errors[0]).toContain(`"${header}" debe ser un número positivo`);
     });
 
     it('rejects a value not above the price, naming the column', () => {
       const result = validate(withOriginalPrice('300'));
       expect(result.valid).toBe(false);
-      expect(result.errors[0]).toMatch(/"Precio Original" \(300\) debe ser mayor que "price"/);
+      expect(result.errors[0]).toContain(`"${header}" (300) debe ser mayor que "price"`);
     });
   });
 

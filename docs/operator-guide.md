@@ -311,7 +311,7 @@ be chosen, both in the listing form and in a bulk import.
 |                   | Guantes                     |                       | `accesorios-guantes`                        |
 |                   | Otros                       |                       | `accesorios-otros`                          |
 | **Home Antiques** |                             |                       | `home-antiques`                             |
-|                   | Antigueadades               |                       | `home-antiques-antiguedades`                |
+|                   | Antiguedades                |                       | `home-antiques-antiguedades`                |
 
 ### Adding or Editing Categories
 
@@ -1775,7 +1775,7 @@ the form asks for the value the next time someone saves the listing's details.
 > **Multi-value fields** (`pub_color`, `pub_all_sizes`, `pub_estilo`): separate multiple values with
 > a pipe character `|`. A single value is also valid. Example: `azul|negro|crema`
 
-> **Original price** (`pub_originalPrice`, or a column headed `Precio Original`): optional. Write it
+> **Original price** (`pub_originalPrice`, `Precio Original`, or `Precio Original (MXN)`): optional. Write it
 > like the price (`650.00` or `$1,000.00`). An empty cell, or no such column, imports the listing
 > without an original price.
 

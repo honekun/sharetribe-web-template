@@ -428,7 +428,7 @@ Two Spanish header dialects are recognised (both map to the canonical keys above
 | `Nombre de Producto*`                                | `Título`                     | `title`             |
 | `Descripción*`                                       | `Descripción`                | `description`       |
 | `Precio Venta (MXN)*`                                | `Precio Venta (mxn)`         | `price`             |
-| `Precio Original`                                    | `Precio Original (opcional)` | `pd_originalPrice`  |
+| `Precio Original` or `Precio Original (MXN)`          | `Precio Original (opcional)` | `pd_originalPrice`  |
 | `Marca*`                                             | `Marca`                      | `pd_brand`          |
 | `Categoría`                                          | `Categoría`                  | `pd_categoryLevel1` |
 | `Subcategoría`                                       | `Subcategoría 1`             | `pd_categoryLevel2` |
