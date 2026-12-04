@@ -201,6 +201,22 @@ describe('resolveOption', () => {
     });
   });
 
+  it('resolves "Talla única" to the unitalla key, alone or under its group', () => {
+    // The Google Sheets size dropdown names this option "Home / Talla única";
+    // its configured label is "Unitalla".
+    const allSizes = fieldOptions.get('all_sizes');
+    expect(resolveOption(allSizes, 'Home / Talla única')).toEqual({ value: 'unitalla' });
+    expect(resolveOption(allSizes, 'Talla única')).toEqual({ value: 'unitalla' });
+    expect(resolveOption(allSizes, 'TALLA UNICA')).toEqual({ value: 'unitalla' });
+  });
+
+  it('only resolves "Talla única" on a field that has the unitalla option', () => {
+    expect(resolveOption(temporada, 'Talla única')).toEqual({ unknown: true });
+    expect(resolveOption(fieldOptions.get('color'), 'Home / Talla única')).toEqual({
+      unknown: true,
+    });
+  });
+
   it('reports an unknown value', () => {
     expect(resolveOption(fieldOptions.get('brand'), 'Marca Inventada')).toEqual({ unknown: true });
     // A brand added in Console resolves by its label.

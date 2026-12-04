@@ -517,6 +517,9 @@ the canonical options defined in code.
 | L            | `l`        |
 | XL           | `xl`       |
 
+The bulk importer also accepts the Google Sheets name `Home / Talla única` (or `Talla única` on its
+own) and stores `unitalla`.
+
 **MX group**
 
 | Display Name | Option Key |
@@ -980,6 +983,19 @@ or brand partners.
 2. Set **Section ID** to `av-selected-users` or `av-selected-users-[name]`.
 3. Add one block per user (up to 24). Set **Block Name** to the user's UUID
    ([Finding IDs](#how-sections-work)).
+4. Optional: pick an image in the block's **Media** to show it on the card instead of the user's
+   profile photo, and fill the block's **Title** to replace the displayed name. Leave either empty
+   to use the profile's own photo or name (store name first, then display name).
+
+**Notes:**
+
+- Cards appear in the same order as the blocks. Reorder the blocks to reorder the cards.
+- A user who can't be loaded (deleted, banned or a wrong UUID) gets no card; the rest keep their
+  order.
+- The 24-user limit is shared by every `av-selected-users-*` section on the page. Users past it are
+  not shown.
+- Use each user only once per section. A repeated UUID shows two identical cards, both with the
+  later block's image and title.
 
 ---
 
@@ -1759,6 +1775,10 @@ the form asks for the value the next time someone saves the listing's details.
 > **Multi-value fields** (`pub_color`, `pub_all_sizes`, `pub_estilo`): separate multiple values with
 > a pipe character `|`. A single value is also valid. Example: `azul|negro|crema`
 
+> **Original price** (`pub_originalPrice`, or a column headed `Precio Original`): optional. Write it
+> like the price (`650.00` or `$1,000.00`). An empty cell, or no such column, imports the listing
+> without an original price.
+
 > **Keys or names.** Each value can be the option key (`negro`, `todo-el-ano`, `levi-s`) or the name
 > shown in the listing form (`Negro`, `Todo el año`, `LEVI'S`). Capitals and accents don't matter,
 > and the listing always saves the key. Anything else rejects the file, including a brand that isn't
@@ -1794,6 +1814,8 @@ Size values that need care:
 - The importer also accepts the grouped Google Sheets values, such as `Jeans / 32`,
   `Zapatos / 5 US / 2 MX` or `Anillos / 4 / 14.8mm`, and stores the matching key (`jeans_32`,
   `mx_shoes_22x`, `rings_4`).
+- `Home / Talla única` (or `Talla única`) is accepted for the one-size option and stored as
+  `unitalla`.
 - A bare `XL` is the standard clothing size (`xl`). For the Curvy **XL**, use `curvy_0x`.
 
 ---
@@ -2160,8 +2182,9 @@ seller replaces it ([8.4](#image-columns)).
 
 A Persona seller may enter the item's original retail price. It is shown struck through next to the
 price on the listing page and on listing cards, as long as it is higher than the price; the form
-refuses a lower or equal value. Tienda sellers do not see the field. The rule is the same for bulk
-import (`pub_originalPrice`).
+refuses a lower or equal value. Tienda sellers do not see the field. Bulk import applies the same
+higher-than-price rule (column `Precio Original` or `pub_originalPrice`), but not the Persona-only
+restriction: an imported row can set an original price for any seller.
 
 ### Package size
 

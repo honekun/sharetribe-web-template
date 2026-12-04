@@ -112,6 +112,29 @@ describe('processImportJob', () => {
     expect(finalJob.results[0].status).toBe('published');
   });
 
+  it('stores the original price as money in subunits', async () => {
+    const mockSdk = createMockSdk();
+    getIntegrationSdk.mockReturnValue(mockSdk);
+
+    const job = createJob(1);
+    const row = makeRow({ publicData: { ...makeRow().publicData, originalPrice: 1000 } });
+    await processImportJob(job.id, [row], new Map());
+
+    const { publicData } = mockSdk.listings.create.mock.calls[0][0];
+    expect(publicData.originalPrice).toEqual({ amount: 100000, currency: 'MXN' });
+  });
+
+  it('sets no original price when the row has none', async () => {
+    const mockSdk = createMockSdk();
+    getIntegrationSdk.mockReturnValue(mockSdk);
+
+    const job = createJob(1);
+    await processImportJob(job.id, [makeRow()], new Map());
+
+    const { publicData } = mockSdk.listings.create.mock.calls[0][0];
+    expect(publicData).not.toHaveProperty('originalPrice');
+  });
+
   it('creates listing with correct params', async () => {
     const mockSdk = createMockSdk();
     getIntegrationSdk.mockReturnValue(mockSdk);

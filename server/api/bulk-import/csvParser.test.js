@@ -1091,6 +1091,50 @@ describe('validateRows', () => {
     });
   });
 
+  // --- Optional "Precio Original" column (listing originalPrice) ---
+
+  describe('"Precio Original" column', () => {
+    const parseWith = (headers, values) => {
+      // A spreadsheet quotes any field containing a comma on export.
+      const cells = values.map(v => (v.includes(',') ? `"${v}"` : v));
+      return parseCsv(buildCsv(headers, cells));
+    };
+    const withOriginalPrice = value =>
+      parseWith(['title', 'description', 'price', 'Precio Original'], ['A', 'B', '450', value]);
+    const validate = ({ rows, headerMap }) =>
+      validateRows(rows, new Map(), { ignoreImages: true, headerMap });
+
+    it('stores a formatted value as the original price', () => {
+      const result = validate(withOriginalPrice('$1,000.00'));
+      expect(result.valid).toBe(true);
+      expect(result.rows[0].publicData.originalPrice).toBe(1000);
+    });
+
+    it('leaves the original price unset when the cell is empty', () => {
+      const result = validate(withOriginalPrice(''));
+      expect(result.valid).toBe(true);
+      expect(result.rows[0].publicData.originalPrice).toBeUndefined();
+    });
+
+    it('leaves the original price unset when the column is omitted', () => {
+      const result = validate(parseWith(['title', 'description', 'price'], ['A', 'B', '450']));
+      expect(result.valid).toBe(true);
+      expect(result.rows[0].publicData.originalPrice).toBeUndefined();
+    });
+
+    it('rejects a malformed value, naming the column', () => {
+      const result = validate(withOriginalPrice('abc'));
+      expect(result.valid).toBe(false);
+      expect(result.errors[0]).toMatch(/"Precio Original" debe ser un número positivo/);
+    });
+
+    it('rejects a value not above the price, naming the column', () => {
+      const result = validate(withOriginalPrice('300'));
+      expect(result.valid).toBe(false);
+      expect(result.errors[0]).toMatch(/"Precio Original" \(300\) debe ser mayor que "price"/);
+    });
+  });
+
   // --- Price normalization (currency tokens + thousands separators) ---
 
   describe('price normalization', () => {
