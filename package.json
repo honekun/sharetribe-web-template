@@ -230,6 +230,7 @@
     "config:compare": "node scripts/compare-hosted-config.js",
     "db:down": "docker compose down",
     "db:migrate": "node scripts/migrate-notification-db.js",
+    "db:migrate-remote": "node scripts/migrate-remote-notification-db.js",
     "db:setup": "docker compose up -d --wait postgres && cross-env DATABASE_URL=postgresql://archivo_vintach:archivo_vintach_dev@localhost:5432/archivo_vintach yarn run db:migrate",
     "db:status": "docker compose ps",
     "db:up": "docker compose up -d --wait postgres",

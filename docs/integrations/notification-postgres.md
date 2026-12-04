@@ -68,6 +68,7 @@ AV_ESHIP_TRACKING_EMAILS_ENABLED=false
 yarn db:setup    # Start the container, wait until healthy, and migrate
 yarn db:up       # Start an already initialized container
 yarn db:migrate  # Apply the schema using DATABASE_URL
+yarn db:migrate-remote  # Same, over SSL, to a remote DB's External URL (TEST_DATABASE_URL or --url=)
 yarn db:status   # Show container and health status
 yarn db:verify   # Verify leadership, cursor restoration, and atomic delivery claims
 yarn db:down     # Stop the container; preserve the database volume
@@ -198,10 +199,10 @@ Each environment has its own database. Production (Heroku, Sharetribe Live) reus
 served the Heroku Test phase. Its Test contents were backed up (`b007`) and fully reset at the
 2026-10-12 cutover, so no Test poller cursor, delivery claim, campaign job, consent record, or
 shipping-label attempt entered Live (see the [Heroku runbook](../operations/heroku-deployment.md)).
-Test (Render) uses its own Render Postgres, migrated from a local machine with the `migrate-test-db`
-procedure over the External URL. The Render web service connects through the Internal URL, because
-the app's pool sets no TLS. Never truncate selected tables, and never attach one populated database
-to both Test and Live.
+Test (Render) uses its own Render Postgres, migrated from a local machine with
+`yarn db:migrate-remote` over the External URL. The Render web service connects through the Internal
+URL, because the app's pool sets no TLS. Never truncate selected tables, and never attach one
+populated database to both Test and Live.
 
 1. Provision a durable managed PostgreSQL database.
 2. Set its server-only `DATABASE_URL` on every web process. All processes must use the same
