@@ -32,6 +32,8 @@ const COLUMN_ALIASES = {
   Descripción: 'description',
   'Precio Venta (mxn)': 'price',
   'Precio Original (opcional)': 'pd_originalPrice',
+  // Optional, as above: an empty cell or a missing column leaves no original price.
+  'Precio Original': 'pd_originalPrice',
   'Imagen 1: Frontal*': 'image_front',
   'Imagen 2: Posterior*': 'image_back',
   // GS labels slot 3 "Detalle" but the system calls it "horizontal" (landscape orientation)

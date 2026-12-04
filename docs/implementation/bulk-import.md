@@ -280,7 +280,7 @@ see [Allowed publicData keys](#allowed-publicdata-keys) below:
 | `pub_estado`         | `estado`         | Yes      | `como-nuevo`            | Options: `nuevo-sin-etiqueta`, `nuevo-con-etiqueta`, `como-nuevo`, `buen-estado`, `usado`                                                      |
 | `pub_estilo`         | `estilo`         | Yes      | `vintage`               | **Multi-enum.** Options: `vintage`, `urbano_streetwear`, `fiesta_noche`, `formal`, `casual`, `boho`, `retro`, `oficina`, `vacaciones`, `seda`  |
 | `pub_temporada`      | `temporada`      | No       | `invierno`              | Options: `primavera`, `verano`, `otono`, `invierno`, `todo-el-ano` (a Console enum field in Test and Live)                                     |
-| `pub_originalPrice`  | `originalPrice`  | No       | `650.00`                | Strike-through "was" price in major currency units. Must be > `price` to display. Converted to `{ amount, currency }` automatically.           |
+| `pub_originalPrice`  | `originalPrice`  | No       | `650.00`                | Strike-through "was" price in major currency units. Must be > `price` (enforced). Empty or absent: not set. Stored as `{ amount, currency }`.   |
 
 **Multi-enum fields** (`color`, `all_sizes`, `estilo`): pipe-separated values become arrays — e.g.
 `azul|negro` → `["azul", "negro"]`. A single value (e.g. `azul`) is also stored as an array
@@ -423,24 +423,25 @@ and upload without any manual renaming.
 Two Spanish header dialects are recognised (both map to the canonical keys above via
 `COLUMN_ALIASES` in `server/api/bulk-import/csvParser.js`):
 
-| Operator CSV template (`PLANTILLA_CARGA_MASIVA.csv`) | Google Sheets export   | Canonical key       |
-| ---------------------------------------------------- | ---------------------- | ------------------- |
-| `Nombre de Producto*`                                | `Título`               | `title`             |
-| `Descripción*`                                       | `Descripción`          | `description`       |
-| `Precio Venta (MXN)*`                                | `Precio Venta (mxn)`   | `price`             |
-| `Marca*`                                             | `Marca`                | `pd_brand`          |
-| `Categoría`                                          | `Categoría`            | `pd_categoryLevel1` |
-| `Subcategoría`                                       | `Subcategoría 1`       | `pd_categoryLevel2` |
-| `Color`                                              | `Color`                | `pd_color`          |
-| `Talla`                                              | `Talla`                | `pd_all_sizes`      |
-| `Género*`                                            | `Genero`               | `pd_genero`         |
-| `Estado`                                             | `Estado`               | `pd_estado`         |
-| `Estilo`                                             | `Estilo`               | `pd_estilo`         |
-| `Temporada`                                          | _(n/a)_                | `pd_temporada`      |
-| `Nombre imagen 1*`                                   | `Imagen 1: Frontal*`   | `image_front`       |
-| `Nombre imagen 2`                                    | `Imagen 2: Posterior*` | `image_back`        |
-| `Nombre imagen 3`                                    | `Imagen 3: Detalle*`   | `image_horizontal`  |
-| `Nombre imagen 4`                                    | `Imagen 4: opcional`   | `image_details`     |
+| Operator CSV template (`PLANTILLA_CARGA_MASIVA.csv`) | Google Sheets export         | Canonical key       |
+| ---------------------------------------------------- | ---------------------------- | ------------------- |
+| `Nombre de Producto*`                                | `Título`                     | `title`             |
+| `Descripción*`                                       | `Descripción`                | `description`       |
+| `Precio Venta (MXN)*`                                | `Precio Venta (mxn)`         | `price`             |
+| `Precio Original`                                    | `Precio Original (opcional)` | `pd_originalPrice`  |
+| `Marca*`                                             | `Marca`                      | `pd_brand`          |
+| `Categoría`                                          | `Categoría`                  | `pd_categoryLevel1` |
+| `Subcategoría`                                       | `Subcategoría 1`             | `pd_categoryLevel2` |
+| `Color`                                              | `Color`                      | `pd_color`          |
+| `Talla`                                              | `Talla`                      | `pd_all_sizes`      |
+| `Género*`                                            | `Genero`                     | `pd_genero`         |
+| `Estado`                                             | `Estado`                     | `pd_estado`         |
+| `Estilo`                                             | `Estilo`                     | `pd_estilo`         |
+| `Temporada`                                          | _(n/a)_                      | `pd_temporada`      |
+| `Nombre imagen 1*`                                   | `Imagen 1: Frontal*`         | `image_front`       |
+| `Nombre imagen 2`                                    | `Imagen 2: Posterior*`       | `image_back`        |
+| `Nombre imagen 3`                                    | `Imagen 3: Detalle*`         | `image_horizontal`  |
+| `Nombre imagen 4`                                    | `Imagen 4: opcional`         | `image_details`     |
 
 The table above is the current mapping. Use it and the downloadable template instead of older
 operator spreadsheets, which may contain obsolete access rules or filename restrictions.

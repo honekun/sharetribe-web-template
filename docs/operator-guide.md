@@ -1775,6 +1775,10 @@ the form asks for the value the next time someone saves the listing's details.
 > **Multi-value fields** (`pub_color`, `pub_all_sizes`, `pub_estilo`): separate multiple values with
 > a pipe character `|`. A single value is also valid. Example: `azul|negro|crema`
 
+> **Original price** (`pub_originalPrice`, or a column headed `Precio Original`): optional. Write it
+> like the price (`650.00` or `$1,000.00`). An empty cell, or no such column, imports the listing
+> without an original price.
+
 > **Keys or names.** Each value can be the option key (`negro`, `todo-el-ano`, `levi-s`) or the name
 > shown in the listing form (`Negro`, `Todo el año`, `LEVI'S`). Capitals and accents don't matter,
 > and the listing always saves the key. Anything else rejects the file, including a brand that isn't
@@ -2178,8 +2182,9 @@ seller replaces it ([8.4](#image-columns)).
 
 A Persona seller may enter the item's original retail price. It is shown struck through next to the
 price on the listing page and on listing cards, as long as it is higher than the price; the form
-refuses a lower or equal value. Tienda sellers do not see the field. The rule is the same for bulk
-import (`pub_originalPrice`).
+refuses a lower or equal value. Tienda sellers do not see the field. Bulk import applies the same
+higher-than-price rule (column `Precio Original` or `pub_originalPrice`), but not the Persona-only
+restriction: an imported row can set an original price for any seller.
 
 ### Package size
 
