@@ -333,7 +333,7 @@ domain holder confirmed. It records: Brevo account owner, API key name and rotat
 address, domain owner, test and production list IDs, welcome template ID, webhook ID.
 
 **A11. At the Live cutover** (performed 2026-10-12; see the status note above for what remains to
-confirm) (in addition to the [Heroku runbook](../operations/heroku-deployment.md) §5):
+confirm):
 
 - `BREVO_LIST_ID` → the production list 6 "Live ArchivoVintach"
   (`heroku config:set BREVO_LIST_ID=6`), then delete the test contacts left in list 7.
