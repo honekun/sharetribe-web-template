@@ -69,9 +69,10 @@ checks were never completed in any hosted Test environment.
       (bundle carries `pk_test_…`, verified 2026-10-15), eShip QA, the Render root URL, and
       `AV_NOINDEX=true`. eShip QA confirmed 2026-10-16: quotes return `TESTRATE` rates.
 - [x] Run `yarn db:migrate` against Render's database before relying on notifications or labels. New
-      database `archivovintach_v102026`, migrations 001–009 via the `migrate-test-db` procedure
+      database `archivovintach_v102026`, migrations 001–009 via `yarn db:migrate-remote`
       (2026-10-15); 010 the same way before PR #142 was merged and deployed (2026-11-08, readiness
-      `200` on the new build).
+      `200` on the new build). That database expired on 2026-11-14; its replacement
+      `archivovintach_v122026` got 001–010 the same way on 2026-12-04 (readiness `200`).
 - [x] Configure the Test-phase Brevo values on Render. Welcome email enabled, nothing missing
       (2026-10-15).
 - [x] Confirm all guarded flags are explicit. Readiness shows all six set (2026-10-15).

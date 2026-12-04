@@ -18,8 +18,9 @@ remaining release steps are below. Remove the report and its links once they are
   gate, Live Console content fixes, Live configuration to confirm, and the Live smoke gate.
 - Finish the [audit](../audits/2026-11-06-custom-code-audit.md) release steps. Render/Test runs the
   merged code: migration `010_listing_publication_completion.sql` was applied to its database
-  (`archivovintach_v102026`) with the `migrate-test-db` procedure before the merge on 2026-11-08,
-  and readiness returns `200` on the new build. Still open:
+  (`archivovintach_v102026`) with `yarn db:migrate-remote` before the merge on 2026-11-08, and
+  readiness returns `200` on the new build. The 2026-12-04 replacement database,
+  `archivovintach_v122026`, has 001–010. Still open:
   - On Test, check that a shipping order gets `metadata.avShipping` and buys exactly one label, and
     that a pickup order shows no **Generar guía** control.
   - Run migration 010 on the Live notification database (`yarn db:migrate`) **before** Heroku is

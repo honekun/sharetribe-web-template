@@ -2,10 +2,10 @@
 
 ## Current state (2026-10-15)
 
-| Purpose        | Host and URL                                                           | External environment                           | Database                                                        | State                                                                          |
-| -------------- | ---------------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Test / staging | Render, `https://archivo-vintach.onrender.com/`                        | Sharetribe Test, Stripe test, eShip QA         | Staging-only Render Postgres (free tier, expires 2026-11-14)    | Hosts the Test gate. Readiness `200` after the 2026-10-15 database replacement |
-| Production     | Heroku `archivo-vintach-marketplace`, `https://www.archivovintach.com` | Sharetribe Live, Stripe live, eShip production | Heroku Postgres `essential-0`, reset at cutover, Live rows only | Deployed and serving. **Overall Live validation pending**                      |
+| Purpose        | Host and URL                                                           | External environment                           | Database                                                                              | State                                                                          |
+| -------------- | ---------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Test / staging | Render, `https://archivo-vintach.onrender.com/`                        | Sharetribe Test, Stripe test, eShip QA         | Staging-only Render Postgres `archivovintach_v122026` (free tier, expires 2027-01-03) | Hosts the Test gate. Readiness `200` after the 2026-12-04 database replacement |
+| Production     | Heroku `archivo-vintach-marketplace`, `https://www.archivovintach.com` | Sharetribe Live, Stripe live, eShip production | Heroku Postgres `essential-0`, reset at cutover, Live rows only                       | Deployed and serving. **Overall Live validation pending**                      |
 
 Heroku was converted from Test to Live on 2026-10-12 (releases v37–v49; Live build v48 from `main`
 at `cdb36026c`). Public DNS points at it: `www` is the canonical host and the apex `301`-forwards to
@@ -66,12 +66,13 @@ With custom code, the marketplace address is not a Console setting:
   it to `24` or delete it. A leftover `22.x` value fails the build at `Validating package.json`.
 - Keep exactly one web process while bulk-import jobs and rate/concurrency state remain
   process-local. See [scaling constraints](scaling.md).
-- Render's database must be migrated (the `migrate-test-db` procedure, from a local machine over the
+- Render's database must be migrated (`yarn db:migrate-remote`, from a local machine over the
   database's External URL) before its notification or shipping-label flags are useful. Readiness
   reports `notification_database_unavailable_or_unmigrated` until then. The web service itself must
   use the **Internal** URL: the app's pool (`server/services/postgres.js`) sets no TLS. A free
-  Render Postgres expires after 30 days, so replace and re-migrate it before then. The current one
-  expires on 2026-11-14 ([live launch](../pending/live-launch.md) §7 has the replacement steps).
+  Render Postgres expires after 30 days, so replace and re-migrate it before then. The current one,
+  `archivovintach_v122026`, expires on 2027-01-03; see
+  [Replacing the Render test database](#replacing-the-render-test-database).
 - Keep WhatsApp, Brevo campaigns, and eShip label auto-buy behind their documented pending gates in
   both environments.
 - Never roll production back past v48, the first Live-built release. v37–v47 only changed config on
@@ -79,3 +80,38 @@ With custom code, the marketplace address is not a Console setting:
 
 Use the [release checklist](release-checklist.md) for the go/no-go decision. The
 [Heroku Test-to-Live runbook](heroku-deployment.md) records how the initial cutover was performed.
+
+## Replacing the Render test database
+
+A free Render Postgres expires 30 days after it is created and then stops accepting connections
+(`Connection terminated unexpectedly`). Replace it a few days before the date shown in the Render
+dashboard. Only the Instagram token is carried over: the poller restarts from its 10-minute
+lookback, and the old delivery ledger, consent records, rate-limit rows, and label attempts are Test
+data that is dropped.
+
+1. In the Render dashboard, create a free PostgreSQL in the web service's region (Oregon). If Render
+   refuses a second free database, delete the expired one first.
+2. Put the new database's **External** URL (host `dpg-…-a.oregon-postgres.render.com`) in
+   `TEST_DATABASE_URL` in `.env.test.local` and run `yarn db:migrate-remote`
+   (`scripts/migrate-remote-notification-db.js`; `--url=<postgres-url>` overrides the variable). It
+   connects over SSL and prints a ✓ per migration. A `getaddrinfo ENOTFOUND dpg-…-a` error means the
+   **Internal** URL was used: it has no domain and resolves only inside Render.
+3. Copy the stored Instagram token from production. Render's `INSTAGRAM_ACCESS_TOKEN` seed has
+   expired, and the token is never printed:
+
+   ```sh
+   TEST_DATABASE_URL="$(grep '^TEST_DATABASE_URL=' .env.test.local | cut -d= -f2-)"
+   HEROKU_DB="$(heroku config:get DATABASE_URL -a archivo-vintach-marketplace)"
+   test -n "$TEST_DATABASE_URL" && test -n "$HEROKU_DB" && echo ok
+   psql "$HEROKU_DB" -c "COPY (SELECT * FROM av_instagram_token WHERE token_name='default') TO STDOUT" |
+     psql "$TEST_DATABASE_URL" -c "COPY av_instagram_token FROM STDIN"   # expect COPY 1
+   ```
+
+   An empty variable makes `psql` fall back to a local socket (`/tmp/.s.PGSQL.5432`), hence the `ok`
+   check.
+
+4. On the Render web service, set `DATABASE_URL` to the new **Internal** URL (host `dpg-…-a`, no
+   domain) and redeploy.
+5. Check `GET /api/notifications/readiness` returns `200` and `GET /api/instagram/feed` returns
+   `{"ok":true,…}`. Then update the database name and expiry date in this file (the table and the
+   constraint above) and in [live launch](../pending/live-launch.md) §1 and §7.

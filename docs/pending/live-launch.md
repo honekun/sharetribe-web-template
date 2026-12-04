@@ -84,7 +84,7 @@ shareable operator guide; per-seller commission field `avCommissionPercentage` i
 | Heroku app (Live)      | `archivo-vintach-marketplace`, stack `heroku-26`, one `web` Basic dyno, `heroku-postgresql` `essential-0` with daily backups (`b007` is the last Test backup). Serves `https://www.archivovintach.com`; apex `301` to `www`. Runbook phase: **cutover done, Live validation pending**.                                                                                      |
 | Heroku providers       | Sharetribe Live credentials (v42), `pk_live_…` in the bundle (v38), eShip production key and base URL (v39–v40), enforcing CSP (v47), `AV_NOINDEX` removed (v46).                                                                                                                                                                                                           |
 | Heroku guarded flags   | Notifications, shipping labels, and welcome email on (v49); campaigns, tracking emails, and WhatsApp off. Readiness `200`, `migrated: true`, one poller owner, no deliveries or labels yet, no Test rows (2026-10-15).                                                                                                                                                      |
-| Render app (Test)      | `https://archivo-vintach.onrender.com/`, `pk_test_…`, `AV_NOINDEX` in effect. New Postgres `archivovintach_v102026` migrated 001–009 and redeployed (2026-10-15): readiness `200`, one poller owner, `/api/brevo/health` `200`. Migration 010 applied and PR #142 deployed (2026-11-08): readiness `200`. Welcome email and tracking emails on; campaigns and WhatsApp off. |
+| Render app (Test)      | `https://archivo-vintach.onrender.com/`, `pk_test_…`, `AV_NOINDEX` in effect. Postgres `archivovintach_v122026` replaced the expired `archivovintach_v102026` (2026-12-04): migrations 001–010, Instagram token copied from production, readiness `200`, feed `ok`. Expires 2027-01-03. Welcome email and tracking emails on; campaigns and WhatsApp off.                   |
 | Hosted config          | `config:compare` Test → Live: all 23 assets identical (2026-10-15).                                                                                                                                                                                                                                                                                                         |
 | Server tests           | 59 suites / 738 tests pass (`CI=true yarn test-server`, 2026-10-16, `pre-release` at `741187829`).                                                                                                                                                                                                                                                                          |
 | Client tests           | 187 suites / 1978 tests / 168 snapshots pass with `CI=true` (2026-10-16, `741187829`).                                                                                                                                                                                                                                                                                      |
@@ -460,18 +460,14 @@ Checked and prepared on 2026-10-09:
 
 Remaining:
 
-- [x] **Render database:** the old free Postgres had stopped accepting connections. It was replaced
-      by `archivovintach_v102026`, migrations 001–009 were applied with the `migrate-test-db`
-      procedure, and the web service's `DATABASE_URL` now uses the internal URL. After the redeploy,
-      readiness returns `200` with `migrated: true`, one poller owner, and clean polls (2026-10-15).
-      Migration 010 was applied the same way before the PR #142 deploy (2026-11-08).
-      This free database expires on **2026-11-14** (Render dashboard). Replace it a few days before
-      (by 2026-11-10): create a new free Postgres, apply migrations with the `migrate-test-db`
-      procedure, set the web service's `DATABASE_URL` to the new internal URL, copy the
-      `av_instagram_token` row from production's database (the Render seed token is expired), and
-      redeploy; then check readiness `200` and the Instagram feed. The poller restarts from its
-      10-minute lookback, and the old delivery ledger, consent records, and label attempts are not
-      carried over.
+- [x] **Render database:** a free Render Postgres lasts 30 days. `archivovintach_v102026`
+      (2026-10-15; migration 010 added 2026-11-08) expired on 2026-11-14 and was replaced on
+      2026-12-04 by `archivovintach_v122026`: migrations 001–010 applied with
+      `yarn db:migrate-remote`, the `av_instagram_token` row copied from production, and the web
+      service's `DATABASE_URL` switched to the new internal URL. After the redeploy, readiness
+      returns `200` and the Instagram feed returns `ok`. This database expires on **2027-01-03**;
+      replace it by 2026-12-30 following
+      [Replacing the Render test database](../operations/deployment.md#replacing-the-render-test-database).
 - [x] Render's tracking emails are off: `AV_ESHIP_TRACKING_EMAILS_ENABLED=false` since 2026-10-16
       (readiness `eshipTracking.enabled: false`; the webhook returns `404`). To test them later,
       first point the eShip **QA** dashboard webhook at
