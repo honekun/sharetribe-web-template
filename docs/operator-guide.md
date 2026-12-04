@@ -30,6 +30,7 @@ is required. Start with [Section 1](#1-start-here) to find the right section for
    [Temporada](#37-temporada-season-field) · [Tags](#38-tags-curation-field)
 4. [Landing Page and CMS Sections](#4-landing-page-and-cms-sections) —
    [SEO](#seo-and-social-settings-for-each-page) · [How sections work](#how-sections-work) ·
+   [Reordering](#reordering-sections-and-blocks) ·
    [4.1–4.10 section types](#41-hand-picked-listing-carousel-av-selections-)
 5. [Display Options](#5-display-options) — [Section tokens](#51-section-display-options) ·
    [Block tokens](#52-block-name-tokens)
@@ -81,6 +82,7 @@ tells you which is which and where each task is documented.
 | I want to…                                                         | Where                                                           | Go to                                                                                   |
 | ------------------------------------------------------------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Change a home-page carousel, banner or text block                  | Console → Content → Pages → Landing Page                        | [Section 4](#4-landing-page-and-cms-sections)                                           |
+| Move a section up or down a page                                   | Console → Content → Pages → drag the section by its left side   | [Reordering](#reordering-sections-and-blocks)                                           |
 | Change a section's width, title colour or button colour            | The section's **Section Name** / the block's **Block Name**     | [Section 5](#5-display-options)                                                         |
 | Feature listings in the Hot List                                   | Console → Manage → Listings → `tags`                            | [Section 7](#7-the-hot-list-and-tag-carousels)                                          |
 | Set a page's search-engine title, description or share image       | Console → Content → Pages → the page → SEO & Social             | [SEO settings](#seo-and-social-settings-for-each-page)                                  |
@@ -828,6 +830,35 @@ per page; any more are left empty. User carousels show at most 24 users.
 or **Manage → Users**, open the record, and copy the long ID from the address bar. IDs differ
 between Test and Live, so a page copied from Test must have its listing and user blocks updated in
 Live.
+
+### Reordering sections and blocks
+
+The page shows its sections in the order Console lists them, top to bottom. To move a section:
+
+1. In the correct Console environment, open **Content → Pages** and select the page.
+2. In the list of sections, press and hold the **left side of the section** you want to move (its
+   drag handle), drag it up or down to the new position, and release.
+3. **Save** the page. Nothing changes on the site until you save.
+4. Use **View page** to check the new order. After approval in Test, make the same move in Live
+   ([Section 19.2](#192-content-and-configuration-releases)).
+
+Blocks inside a section move the same way: drag the block by its left side to a new position within
+the section, then save.
+
+Moving a section does not change its Section ID, Section Name or content, so anchor links (such as
+`/p/faqs#envios`) and its translation keys keep working. Order does matter in three places:
+
+- **Card order.** In listing, category and user carousels, the order of the blocks is the order of
+  the cards ([4.1](#41-hand-picked-listing-carousel-av-selections-),
+  [4.2](#42-category-card-carousel-av-selected-cats-),
+  [4.5](#45-user-profile-carousel-av-selected-users-)).
+- **Tag or category carousels** ([4.3](#43-tag-or-category-filtered-carousel-av-tag-listings-)) use
+  only their **first** block as the filter. Dragging another block to the top changes which listings
+  the carousel shows.
+- **Per-page limits** count from the top: only the first 8 tag/category carousels load, and
+  hand-picked carousels are filled from the top down (after the Recommended grid) until the 100
+  listing IDs run out. On a page near those limits, moving a carousel can change which one is left
+  empty.
 
 ---
 
@@ -1988,10 +2019,10 @@ Rules that apply to every user field:
   people — such as `tipoTienda` — must not be private.
 - Leave **Show on profile** off for `localDesign` and `avCommissionPercentage`.
 
-> **Status in Test (2026-11-26).** `localDesign` and `tipoTienda` exist; `avCommissionPercentage`
-> has not been created yet (one-time setup in [19.6](#196-commission-rate-changes)). `tipoTienda` is
-> defined with the **private** scope, so store-type tags cannot appear on Test listings until it is
-> public. Check the Live definitions against this table.
+> **Status (2026-12-04).** In Test, all three fields exist as described above. In Live,
+> `avCommissionPercentage` has not been created yet (one-time setup in
+> [19.6](#196-commission-rate-changes)) and `tipoTienda` is still **private**, so store-type tags
+> cannot appear on Live listings until it is public.
 
 The standard Sharetribe fields — display name, first and last name, bio, profile picture and phone
 number — are enabled for both types. Store sellers see store wording for the display name, bio and

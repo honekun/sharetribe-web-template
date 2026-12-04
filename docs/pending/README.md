@@ -8,8 +8,8 @@ inside `docs/`.
 Last reviewed: 2026-11-08 (audit remediation merged and deployed to Render/Test).
 
 The [2026-11-06 custom-code audit](../audits/2026-11-06-custom-code-audit.md) is the remediation
-register for its findings. All are resolved in code and merged to `main` (PR #142, `7c0a106c2`);
-the remaining release steps are below. Remove the report and its links once they are done.
+register for its findings. All are resolved in code and merged to `main` (PR #142, `7c0a106c2`); the
+remaining release steps are below. Remove the report and its links once they are done.
 
 ## Release and operations
 
@@ -42,13 +42,16 @@ the remaining release steps are below. Remove the report and its links once they
   `AV_BREVO_CAMPAIGNS_ENABLED=true`.
 - Console/code mismatches found in the 2026-11-26 operator-guide review (Test checked; confirm
   Live):
-  - Tag filters now query `meta_tags` to match the `metadata` `tags` field (code fixed
-    2026-11-26; ships with the next release). See [Live launch readiness](live-launch.md) §3.
-  - The `tipoTienda` user field is **private** in Test, while store-type tags read it from the
-    author's public data, so no tags can appear. Make it public (operator guide §9, "User fields").
+  - Tag filters now query `meta_tags` to match the `metadata` `tags` field (code fixed 2026-11-26;
+    ships with the next release). See [Live launch readiness](live-launch.md) §3.
+  - The `tipoTienda` user field must be **public**: store-type tags read it from the author's public
+    data. Test was switched to public on 2026-12-04, but its one stored value (a Tienda with
+    `vintage`) is still in private data and has to be moved to public data by hand; Console does not
+    move it. Live is still **private** (checked 2026-12-04): switch it and move its stored values
+    the same way.
   - The Console value of `Topbar.custom.leftOneHref` is still `?pub_tags=mas-nuevo`, overriding the
-    fixed default, and `mas-nuevo` is not a `tags` option. Retarget it to `?meta_tags=<tag>` with
-    an existing tag (operator guide §6).
+    fixed default, and `mas-nuevo` is not a `tags` option. Retarget it to `?meta_tags=<tag>` with an
+    existing tag (operator guide §6).
 
 ## Product and integration decisions
 
@@ -57,9 +60,9 @@ the remaining release steps are below. Remove the report and its links once they
   approval; no development has started.
 - Per-seller provider commission override — **implemented 2026-10-23** as a Console `metadata` user
   field `avCommissionPercentage` (0–25 %, percentage only, \$15 fixed fee always charged, no end
-  date; [design](../superpowers/specs/2026-08-14-per-seller-commission-override-design.md)).
-  Remaining: create the field in Console **Test** and **Live** (operator guide §19.6, "One-time
-  setup"), with Show on profile off, then verify one seller in Test end to end.
+  date; [design](../superpowers/specs/2026-08-14-per-seller-commission-override-design.md)). Created
+  in **Test** on 2026-12-04 (Number 0–25, metadata, both user types). Remaining: create it in
+  **Live** (operator guide §19.6, "One-time setup"), then verify one seller in Test end to end.
 - [WhatsApp hardening](notifications.md) — recipient direction, consent, Graph API version, delivery
   status, transition coverage, phone validation, and template governance. WhatsApp notifications are
   release-locked out of the first release; keep `AV_WHATSAPP_NOTIFICATIONS_ENABLED=false` until the
