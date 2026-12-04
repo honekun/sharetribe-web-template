@@ -65,6 +65,20 @@ const lookup = (index, raw) => {
   return null;
 };
 
+// Other names the Google Sheets template uses for an option whose configured
+// label differs, keyed by their normalize() form. The value is an option key
+// that is still looked up in the field's own index, so an alias resolves only
+// on a field that actually has that option.
+const OPTION_ALIASES = new Map([
+  // The size dropdown's "Home / Talla única"; the option's label is "Unitalla".
+  ['talla unica', 'unitalla'],
+]);
+
+const lookupAlias = (index, raw) => {
+  const key = OPTION_ALIASES.get(normalize(raw));
+  return key ? lookup(index, key) : null;
+};
+
 /**
  * Resolve one CSV value against an index: the option key or its label, ignoring
  * case and accents. A value written as "Grupo / Opción" (the Google Sheets
@@ -72,7 +86,8 @@ const lookup = (index, raw) => {
  * when the whole value matches nothing. The legacy clothing-size group
  * "Ropa MX / 28" and "Ropa US / 4" are resolved through their clothing-size
  * keys so they cannot be confused with a shoe option or rejected as a bare
- * numeric label.
+ * numeric label. A name in OPTION_ALIASES ("Talla única"), alone or as the
+ * last segment, resolves to its option key.
  *
  * @returns {{ value: string } | { ambiguous: string[] } | { unknown: true }}
  */
@@ -110,9 +125,13 @@ const resolveOption = (index, raw) => {
     if (keyedShoeSize) return keyedShoeSize;
   }
 
+  const alias = lookupAlias(index, raw);
+  if (alias) return alias;
+
   const segments = String(raw).split('/');
   if (segments.length > 1) {
-    const last = lookup(index, segments[segments.length - 1]);
+    const lastSegment = segments[segments.length - 1];
+    const last = lookup(index, lastSegment) || lookupAlias(index, lastSegment);
     if (last) return last;
   }
   return { unknown: true };

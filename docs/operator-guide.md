@@ -517,6 +517,9 @@ the canonical options defined in code.
 | L            | `l`        |
 | XL           | `xl`       |
 
+The bulk importer also accepts the Google Sheets name `Home / Talla única` (or `Talla única` on its
+own) and stores `unitalla`.
+
 **MX group**
 
 | Display Name | Option Key |
@@ -1807,6 +1810,8 @@ Size values that need care:
 - The importer also accepts the grouped Google Sheets values, such as `Jeans / 32`,
   `Zapatos / 5 US / 2 MX` or `Anillos / 4 / 14.8mm`, and stores the matching key (`jeans_32`,
   `mx_shoes_22x`, `rings_4`).
+- `Home / Talla única` (or `Talla única`) is accepted for the one-size option and stored as
+  `unitalla`.
 - A bare `XL` is the standard clothing size (`xl`). For the Curvy **XL**, use `curvy_0x`.
 
 ---

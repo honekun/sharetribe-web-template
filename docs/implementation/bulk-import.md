@@ -314,6 +314,9 @@ matched them.
   Shoe labels such as `Zapatos / 5 US / 2 MX` and `Zapatos / 9.5 US / 6.5 MX` resolve to
   `mx_shoes_22x` and `mx_shoes_26.5x`.
   Jeans labels such as `Jeans / 22` and `Jeans / 32` resolve to `jeans_22` and `jeans_32`.
+  The dropdown's `Home / Talla única` (or bare `Talla única`) resolves to `unitalla`, whose label is
+  `Unitalla`, through `OPTION_ALIASES` in `listingFieldOptions.js`; an alias only resolves on a
+  field that has its target key.
   A label shared by two options is an error that asks for the key. Current case: `Rat & Boa` is
   both the code option `rat-boa` and the Console option `rat_boa`.
 - **Where the options come from.** This mirrors the client's merge in `configHelpers.js`.
