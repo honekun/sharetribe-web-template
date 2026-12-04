@@ -21,7 +21,7 @@
 // with no domain) is only reachable from inside Render's network, so from a
 // laptop it fails with `getaddrinfo ENOTFOUND`.
 //
-// Replacing the Render test database: docs/operations/deployment.md.
+// Release and Render-database steps: docs/operations/release-guide.md.
 
 const fs = require('fs');
 const path = require('path');

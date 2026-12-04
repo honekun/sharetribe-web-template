@@ -7,9 +7,8 @@ Guidance for Claude Code working in this repository.
 Customized marketplace ("Archivo Vintach") built on the
 [Sharetribe Web Template](https://github.com/sharetribe/web-template) (React + Express SSR). Fork of
 `sharetribe/web-template`. **Render.com is the Test environment** (Sharetribe Test, Stripe test,
-eShip QA). **Heroku is production** (Sharetribe Live, Stripe live, eShip production): converted from
-Test to Live on 2026-10-12 and deployed, but overall Live validation is still pending. Stripe Connect
-payments use Sharetribe Marketplace API.
+eShip QA). **Heroku is production** (Sharetribe Live, Stripe live, eShip production), live since the
+2026-10-12 launch. Stripe Connect payments use Sharetribe Marketplace API.
 
 - GitHub: https://github.com/honekun/sharetribe-web-template
 - Upstream: https://github.com/sharetribe/web-template
@@ -751,8 +750,9 @@ in `avBrandOverrides.css`.
 
 ## Deployment
 
-Current state and release flow: `docs/operations/deployment.md`; go/no-go:
-`docs/operations/release-checklist.md`.
+Release steps, rollback, the Render database replacement and environment setup:
+`docs/operations/release-guide.md` (the only release document; the launch checklists and runbooks
+were removed on 2026-12-04 and live in Git history).
 
 - **Test (Render.com):** Sharetribe Test, Stripe test, and eShip QA; may cold-start. The only Test
   environment — every release candidate and every test account goes here (or local), never
@@ -760,9 +760,9 @@ Current state and release flow: `docs/operations/deployment.md`; go/no-go:
 - **Production (Heroku):** Sharetribe Live, Stripe live, and eShip production, at
   `www.archivovintach.com`. Rebuild the Render-validated commit with Live variables; never promote
   a Test artifact, because `REACT_APP_*` values are compiled into the browser bundle. Never switch
-  it back to Test. The initial in-place Test→Live cutover (2026-10-12, v37–v49) is recorded in
-  `docs/operations/heroku-deployment.md`; the Live validation (release checklist §5) and the Render
-  Test gate (§2) are still open — see `docs/pending/live-launch.md`.
+  it back to Test, and never roll it back past v48 (earlier releases carry Test values). A release
+  that adds a migration applies it to the Live database before deploying, with
+  `yarn db:migrate-remote --url=…` (`heroku run` would run the old slug, which lacks the file).
 - **Domain:** custom code has no editable Console Marketplace URL (fixed in Sharetribe Test). The
   host attaches the domain; the app's address is `REACT_APP_MARKETPLACE_ROOT_URL` (rebuild to
   change).

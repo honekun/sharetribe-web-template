@@ -4,8 +4,8 @@ Use one seller account and one buyer account to exercise the current product-pur
 accounts must belong to the Sharetribe **Test** environment. The flow is the same in either place:
 
 - **Render staging**, `https://archivo-vintach.onrender.com/`: the hosted Test environment and the
-  place where the release Test gate runs. The free service may cold-start, so allow up to a minute
-  for the first request.
+  place where every release is tested. The free service may cold-start, so allow up to a minute for
+  the first request.
 - **Locally**, against the same Test environment.
 
 **Never create test accounts or test orders on `https://www.archivovintach.com`.** Heroku is
@@ -83,5 +83,5 @@ Use Stripe's current test-card documentation if a scenario changes.
 - `server/services/shippingQuoteService.js`
 - `server/services/shipmentService.js`
 
-For the complete staging (§2) and production (§5) verification gates, use the
-[release checklist](release-checklist.md).
+For what to test before a release, and what never to do on Live, use the
+[release guide](release-guide.md) §2 and §4.

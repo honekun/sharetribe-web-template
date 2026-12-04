@@ -3683,9 +3683,6 @@ misdirect notifications, alter payouts, block all checkout, or affect multiple L
 retries while the external outcome is unknown.
 
 Releases are tested on Render (Test) and then rebuilt on Heroku (Live): see the
-[deployment topology](operations/deployment.md) and the
-[release checklist](operations/release-checklist.md). The
-[Heroku Test-to-Live runbook](operations/heroku-deployment.md) records the initial cutover. Never
-switch the production app to Test, whether for support or for testing. After an operator-visible
-fix, update this canonical guide first, rebuild the English shareable HTML, and synchronize every
-translated edition intended for distribution.
+[release guide](operations/release-guide.md). Never switch the production app to Test, whether for
+support or for testing. After an operator-visible fix, update this canonical guide first, rebuild
+the English shareable HTML, and synchronize every translated edition intended for distribution.

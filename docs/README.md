@@ -19,9 +19,8 @@ archive.
 
 ### Operations
 
-- [Production release checklist](operations/release-checklist.md)
-- [Current deployment topology](operations/deployment.md) — Render (Test) and Heroku (Live)
-- [Heroku Test-to-Live cutover record](operations/heroku-deployment.md)
+- [Release guide](operations/release-guide.md) — test on Render, release to Heroku, roll back,
+  replace the Render database, and set up an environment again
 - [Single-process and scaling constraints](operations/scaling.md)
 - [Test accounts](operations/test-accounts.md) — Render staging and local
 
@@ -32,8 +31,6 @@ archive.
 ### Integrations
 
 - [eShip shipping](integrations/eship.md)
-- [Stripe Connect setup for Live](integrations/stripe-connect-setup.md) — platform profile, payout
-  settings, Accounts V1 ([Spanish](integrations/stripe-connect-setup-es.md))
 - [Notification PostgreSQL](integrations/notification-postgres.md)
 - [Brevo email and consent](integrations/brevo.md)
 - [Brevo Spanish templates](integrations/brevo-templates-es.md)
@@ -50,16 +47,12 @@ archive.
 
 The [2026-11-06 custom-code audit](audits/2026-11-06-custom-code-audit.md) records security,
 performance, architecture, dependency, and upstream-cleanup findings. All are resolved in code and
-merged to `main` (PR #142); its Render/Test label checks and the Live migration are still open.
+merged to `main` (PR #142) and ship to Live with the next release.
 
 Start with the [pending-work index](pending/README.md). It contains actionable open topics and the
 explicitly retained future-use record:
 
-- [Live launch readiness](pending/live-launch.md)
 - [WhatsApp and notification hardening](pending/notifications.md)
 - [Bidding and offer-acceptance research](pending/bidding.md)
 - [eShip policy and reconciliation](pending/eship.md)
 - [Bulk-import horizontal scaling](pending/scaling.md)
-
-Unchecked boxes in deployment and integration runbooks are environment-specific execution steps;
-they do not mean the documented implementation is missing.

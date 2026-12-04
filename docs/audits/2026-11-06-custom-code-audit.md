@@ -562,8 +562,7 @@ old), `yaml` and the dev-only `shell-quote`. `yarn audit --groups dependencies`:
 attacker-controlled glob patterns the app never passes and whose fixes are new majors under a
 Sentry-owned dependency. Full tree: 117 (1 critical) → **63 (0 critical)**, every path starting at a
 development/build tool that upstream locks identically. Server and client suites and
-`yarn run build` pass. Details in
-[live-launch §2.2](../pending/live-launch.md#22-remaining-dependency-advisories).
+`yarn run build` pass.
 
 The external registry audit was run with explicit user approval. These are audit-time results, not a
 claim that every advisory is exploitable in an application request path. The production manifest
