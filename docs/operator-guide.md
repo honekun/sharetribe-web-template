@@ -980,6 +980,19 @@ or brand partners.
 2. Set **Section ID** to `av-selected-users` or `av-selected-users-[name]`.
 3. Add one block per user (up to 24). Set **Block Name** to the user's UUID
    ([Finding IDs](#how-sections-work)).
+4. Optional: pick an image in the block's **Media** to show it on the card instead of the user's
+   profile photo, and fill the block's **Title** to replace the displayed name. Leave either empty
+   to use the profile's own photo or name (store name first, then display name).
+
+**Notes:**
+
+- Cards appear in the same order as the blocks. Reorder the blocks to reorder the cards.
+- A user who can't be loaded (deleted, banned or a wrong UUID) gets no card; the rest keep their
+  order.
+- The 24-user limit is shared by every `av-selected-users-*` section on the page. Users past it are
+  not shown.
+- Use each user only once per section. A repeated UUID shows two identical cards, both with the
+  later block's image and title.
 
 ---
 
