@@ -14,7 +14,7 @@ const IMAGE_VARIANTS = ['original400', 'original800', 'original1200', 'original2
 
 // Format slug as sentence case (Spanish convention for category labels):
 // only the first word is capitalized; everything else stays lowercase.
-// Callers should prefer passing the `name` prop to override this fallback.
+// Used only for the image alt / link label — never as visible card text.
 const formatCategoryName = id => {
   const lower = (id || '')
     .replace(/-/g, ' ')
@@ -26,30 +26,35 @@ const formatCategoryName = id => {
 /**
  * AVCategoryCard
  *
- * Simple card showing a category image with the category name overlaid at the bottom.
+ * Simple card showing a category image, with the block title overlaid at the bottom.
+ * Without a title the card shows no text (the formatted category ID only labels the
+ * image/link for assistive technology).
  * Links to the search page filtered by one category or a group at the same depth.
  *
  * @component
  * @param {Object} props
  * @param {string} props.categoryId  - category ID or comma-separated IDs from the CMS block name
- * @param {string?} props.name       - display name override (from block title)
+ * @param {string?} props.name       - visible card title (from block title); no text when empty
  * @param {Object?} props.media      - CMS image asset: { fieldType:'image', alt, image: { attributes: { variants } } }
  * @param {string?} props.className
  */
 const AVCategoryCard = props => {
-  const { categoryId, name, media, className } = props;
+  const { categoryId, media, className } = props;
+  const name = (props.name || '').trim();
   const config = useConfiguration();
   const { categories = [], key = 'categoryLevel' } = config.categoryConfiguration || {};
   const searchParams = getCategoryCardSearchParams(categoryId, categories, key);
-  const CardLink = searchParams ? NamedLink : 'div';
-  const linkProps = searchParams
-    ? { name: 'SearchPage', to: { search: `?${stringify(searchParams)}` } }
-    : {};
-
   const image = media?.image;
   const hasImage = !!image?.attributes?.variants;
-  const alt = media?.alt || name || formatCategoryName(categoryId);
-  const displayName = name || formatCategoryName(categoryId);
+  const fallbackLabel = formatCategoryName(categoryId);
+  const alt = media?.alt || name || fallbackLabel;
+  // A text-less link with no image would have no accessible name.
+  const ariaLabel = !name && !hasImage ? fallbackLabel || undefined : undefined;
+
+  const CardLink = searchParams ? NamedLink : 'div';
+  const linkProps = searchParams
+    ? { name: 'SearchPage', to: { search: `?${stringify(searchParams)}` }, ariaLabel }
+    : {};
 
   return (
     <CardLink {...linkProps} className={classNames(css.root, className)}>
@@ -65,9 +70,11 @@ const AVCategoryCard = props => {
         ) : (
           <div className={css.imagePlaceholder} />
         )}
-        <div className={css.overlay}>
-          <span className={css.name}>{displayName}</span>
-        </div>
+        {name ? (
+          <div className={css.overlay}>
+            <span className={css.name}>{name}</span>
+          </div>
+        ) : null}
       </div>
     </CardLink>
   );

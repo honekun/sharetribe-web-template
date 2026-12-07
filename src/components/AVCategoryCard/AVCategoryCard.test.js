@@ -62,10 +62,26 @@ describe('AVCategoryCard', () => {
     expect(screen.getByText('Party Dresses')).toBeInTheDocument();
   });
 
-  it('formats categoryId as display name when no name or alt provided', () => {
+  it('shows no text without a block title', () => {
+    const { container } = render(<AVCategoryCard categoryId="dress-party" media={mockMedia} />);
+    expect(screen.queryByText('Dress party')).toBeNull();
+    expect(container.querySelector('[class*="overlay"]')).toBeNull();
+    // The image alt still names the link.
+    expect(screen.getByRole('link')).toHaveAccessibleName('Blazers category');
+  });
+
+  it('treats a blank block title as no title', () => {
+    const { container } = render(
+      <AVCategoryCard categoryId="dress-party" name="  " media={mockMedia} />
+    );
+    expect(container.querySelector('[class*="overlay"]')).toBeNull();
+  });
+
+  it('labels a text-less, image-less link with the formatted category ID', () => {
     // formatCategoryName follows Spanish convention: only first word capitalized
     render(<AVCategoryCard categoryId="dress-party" />);
-    expect(screen.getByText('Dress party')).toBeInTheDocument();
+    expect(screen.queryByText('Dress party')).toBeNull();
+    expect(screen.getByRole('link')).toHaveAccessibleName('Dress party');
   });
 
   it('renders placeholder div when no media provided', () => {

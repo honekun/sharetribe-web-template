@@ -9,11 +9,13 @@ import css from './AVUserCard.module.css';
  * Carousel card for a marketplace user.
  * Links to the user's public profile page (/u/:id).
  *
- * Display name priority: overrideTitle → publicData.storeName → profile.displayName
+ * Visible name: only the CMS block title (overrideTitle). Without one the card
+ * shows no text at all; the user's store/display name only labels the link for
+ * assistive technology.
  * Image priority: overrideMedia (CMS block image) → profile image
  *
  * @param {Object}  props.user          - denormalised user entity from marketplaceData
- * @param {string?} props.overrideTitle - display name from CMS block title
+ * @param {string?} props.overrideTitle - visible name from CMS block title
  * @param {Object?} props.overrideMedia - CMS image asset object from block media
  * @param {string?} props.className
  */
@@ -25,7 +27,10 @@ const AVUserCard = props => {
   const storeName = profile.publicData?.storeName || null;
   const displayName = profile.displayName || '';
 
-  const resolvedName = overrideTitle || storeName || displayName;
+  const visibleName = (overrideTitle || '').trim();
+  // Accessible name for a text-less card (no block title): the link would
+  // otherwise have no name, since the image is decorative.
+  const ariaLabel = visibleName ? undefined : storeName || displayName || undefined;
 
   // Image from CMS block media (same structure as AVCategoryCard)
   const mediaVariants = overrideMedia?.image?.attributes?.variants || {};
@@ -51,20 +56,25 @@ const AVUserCard = props => {
       name="ProfilePage"
       params={{ id: userId }}
       className={classNames(css.root, className)}
+      ariaLabel={ariaLabel}
     >
       <div className={css.imageWrapper}>
-        {/* The name is rendered as text below, so the image and the initial are
-            decorative: naming them too would make screen readers announce it twice. */}
+        {/* The link carries the name (visible text or aria-label), so the image and
+            the initial are decorative: naming them too would announce it twice. */}
         {imageUrl ? (
           <img src={imageUrl} alt="" className={css.image} />
         ) : (
           <div className={css.imagePlaceholder} aria-hidden="true">
-            <span className={css.initials}>{resolvedName.charAt(0).toUpperCase()}</span>
+            {visibleName ? (
+              <span className={css.initials}>{visibleName.charAt(0).toUpperCase()}</span>
+            ) : null}
           </div>
         )}
-        <div className={css.nameWrapper}>
-          <span className={css.name}>{resolvedName}</span>
-        </div>
+        {visibleName ? (
+          <div className={css.nameWrapper}>
+            <span className={css.name}>{visibleName}</span>
+          </div>
+        ) : null}
       </div>
     </NamedLink>
   );

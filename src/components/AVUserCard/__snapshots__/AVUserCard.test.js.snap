@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`AVUserCard matches snapshot 1`] = `
+exports[`AVUserCard matches snapshot with a block title 1`] = `
 <a
   class="root"
   href="/u/user-1"
@@ -19,9 +19,27 @@ exports[`AVUserCard matches snapshot 1`] = `
       <span
         class="name"
       >
-        Mi Tienda
+        Custom Name
       </span>
     </div>
+  </div>
+</a>
+`;
+
+exports[`AVUserCard matches snapshot without a block title 1`] = `
+<a
+  aria-label="Mi Tienda"
+  class="root"
+  href="/u/user-1"
+>
+  <div
+    class="imageWrapper"
+  >
+    <img
+      alt=""
+      class="image"
+      src="https://example.com/avatar.jpg"
+    />
   </div>
 </a>
 `;
