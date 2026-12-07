@@ -101,7 +101,7 @@ describe('SectionSelectedCat', () => {
     expect(screen.getByText('Blazers')).toBeInTheDocument();
   });
 
-  it('formats blockName as card name when no title provided', () => {
+  it('shows no card text when the block has no title', () => {
     render(
       <SectionSelectedCat
         sectionId="av-selected-cats"
@@ -110,7 +110,8 @@ describe('SectionSelectedCat', () => {
         blocks={mockBlocks}
       />
     );
-    expect(screen.getByText('Dresses')).toBeInTheDocument();
+    expect(screen.queryByText('Dresses')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Dresses' })).toBeInTheDocument();
   });
 
   it('renders nothing when blocks are empty', () => {

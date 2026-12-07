@@ -360,18 +360,19 @@ Listing fields**.
 
 When a field with the same key exists in both Console and code, the **code definition wins**: adding
 `color` or `all_sizes` in Console has no effect, and for `brand` only the Console field's options
-are read ([3.6](#36-marca-brand-field)). To add, rename, or remove options of a code field, ask the
-development team. The tables below for the code fields document what the app expects; you do **not**
-need to recreate those fields in Console.
+are read ([3.6](#36-marca-brand-field)). Operators can add brands and correct brand labels there.
+Changes to color or size options, or removal of a code-defined brand, need the development team. The
+tables below for the code fields document what the app expects; you do **not** need to recreate
+those fields in Console.
 
 Fields managed in the Console (**Console → Build → Listing fields**) have:
 
 - **Key** — the internal ID. It cannot change once created, and every listing, search link and CSV
   uses it.
 - **Schema type** — `enum` (pick one) or `multi-enum` (pick several).
-- **Scope** — `public` for every field on this page. A field with another scope (for example
-  operator-only "metadata") is searched with a different prefix, so the app's `pub_…` filters and
-  carousels will not see it.
+- **Scope** — `public` for product attributes; `metadata` (operator-only editing) for `tags`
+  ([3.8](#38-tags-curation-field)). Product filters use `pub_…`; tag carousels use `meta_tags`. A
+  field saved under the wrong scope will not be found by its filter or carousel.
 - **Options** — each option has a **key** (stored on the listing; never change it once listings use
   it) and a **label** (the text people see; safe to edit at any time).
 - **Required / search filter / show on listing page** — set per field in Console.
@@ -750,9 +751,10 @@ field's value, even if Console hides it, and the app keeps it last in the field 
 ## 4. Landing Page and CMS Sections
 
 The landing page is built in **Console → Content → Pages → Landing Page**. The other content pages
-(Cómo funciona, FAQs, Contacto, Acerca, Cómo vender, Terms, Privacy) are managed under **Console →
-Content → Pages** and are published at `/p/<page-id>`. Every page is a list of **sections**; each
-section is one horizontal band of the page.
+(Cómo funciona, FAQs, Contacto, Acerca, Cómo vender) are managed under **Console → Content → Pages**
+and are published at `/p/<page-id>`. Terms and Privacy are managed there too, with dedicated paths
+`/terms-of-service` and `/privacy-policy`. Every page is a list of **sections**; each section is one
+horizontal band of the page.
 
 **Which AV sections work where:**
 
@@ -889,9 +891,9 @@ page's "Nuevo Drop" and "Favoritos de Archivo" carousels are this section.
 
 ### 4.2 Category Card Carousel (`av-selected-cats-`)
 
-Displays a horizontal carousel of category cards. Each card shows a photo and category name, and
-clicking it opens the search page filtered to one category or a group of categories. No automatic
-data loading — all content comes from what you enter in the Console.
+Displays a horizontal carousel of category cards. Each card shows a photo and, when the block has a
+title, that title. Clicking a card opens the search page filtered to one category or a group of
+categories. No automatic data loading — all content comes from what you enter in the Console.
 
 **Setup:**
 
@@ -901,8 +903,8 @@ data loading — all content comes from what you enter in the Console.
    - **Block Name** — one category ID from [Section 2](#2-listing-categories) (e.g. `ropa`,
      `ropa-vestidos`, `bolsas`, `zapatos`), or comma-separated category IDs to combine them in a
      single search.
-   - **Title** — the display name. Set a short title for a category group; if omitted, the app
-     formats the Block Name as its label.
+   - **Title** — the text shown on the card. Leave it empty for an image-only card: the app never
+     fills in the category name.
    - **Media** — upload the photo shown on the card.
 
 **Notes:**
@@ -974,8 +976,8 @@ a grid.
 ### 4.5 User Profile Carousel (`av-selected-users-`)
 
 Displays a horizontal carousel of user profile cards (the landing page's "Closets Destacados"). Each
-card shows the user's photo and display name and opens their profile. Useful for featuring sellers
-or brand partners.
+card shows the user's photo, plus the block's title when it has one, and opens their profile. Useful
+for featuring sellers or brand partners.
 
 **Setup:**
 
@@ -984,8 +986,8 @@ or brand partners.
 3. Add one block per user (up to 24). Set **Block Name** to the user's UUID
    ([Finding IDs](#how-sections-work)).
 4. Optional: pick an image in the block's **Media** to show it on the card instead of the user's
-   profile photo, and fill the block's **Title** to replace the displayed name. Leave either empty
-   to use the profile's own photo or name (store name first, then display name).
+   profile photo (empty uses the profile photo). Fill the block's **Title** to show text on the
+   card; leave it empty for an image-only card. The user's own name is never shown on the card.
 
 **Notes:**
 
@@ -1009,8 +1011,12 @@ the `av-insta-feed` block instead — see [Block ID shorthands](#block-id-shorth
 
 1. Add a section with the **Columns** template.
 2. Set **Section ID** to `av-insta-grid` or `av-insta-grid-[name]`.
-3. Add one block per image. Upload the image in the block's **Media** field. Block title and
-   description are optional overlays.
+3. Add one block per image. Upload the image in the block's **Media** field. The grid shows the
+   image and an Instagram icon; clicking it opens a larger post view.
+4. In that post view, the block's **Text** is the caption, its **Call to action** is an optional
+   link/button, and its **Block Name** is visible below them (for example, a date). The section's
+   **Title** supplies the username, defaulting to `archivovintach` when empty. Block titles are not
+   displayed.
 
 **Column behavior by screen size:**
 
@@ -1020,6 +1026,9 @@ the `av-insta-feed` block instead — see [Block ID shorthands](#block-id-shorth
 | Small (550–767 px)        | 3                 |
 | Medium (768–1023 px)      | 4                 |
 | Large (1024 px and up)    | 6                 |
+
+The grid shows at most **two rows**: the first 4, 6, 8 or 12 blocks at the widths above. Put the
+most important images first; later blocks are hidden on smaller screens.
 
 ---
 
@@ -1223,15 +1232,15 @@ dash, a space, then the token (`- Token`). Combine as many as you like.
 
 #### Layout and width
 
-| Token              | Effect                                                                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `- Large`          | Widens the content area (up to 1370 px) so the section spans most of the page instead of the default reading width.                                        |
-| `- FullW`          | Full browser width, edge to edge — removes horizontal padding and the rounded corners on images. Best for full-bleed banners and image strips.             |
-| `- FullWHeader`    | Lets the header (title + description) stretch the full content width instead of being capped at the default reading width. Pairs well with centered text.  |
-| `- ShortHero`      | **Hero banners only** (`avHero2`): cuts the hero height to roughly half the screen.                                                                        |
-| `- 2/3 cols`       | **Two-column sections only**: splits the two columns into a one-third / two-thirds ratio instead of an even 50 / 50 split.                                 |
-| `- AvFeature`      | Feature layout — image and text sit side by side, full-bleed with no padding. This already includes full-width behaviour, so you do **not** add `- FullW`. |
-| `- ReverseFeature` | The same feature layout as `- AvFeature`, but with the image on the opposite side.                                                                         |
+| Token              | Effect                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `- Large`          | Widens the content area (up to 1370 px) so the section spans most of the page instead of the default reading width.                                           |
+| `- FullW`          | Full browser width, edge to edge — removes horizontal padding and the rounded corners on images. Best for full-bleed banners and image strips.                |
+| `- FullWHeader`    | Lets the header (title + description) stretch the full content width instead of being capped at the default reading width. Pairs well with centered text.     |
+| `- ShortHero`      | **Hero banners only** (`avHero2`): cuts the hero height to roughly half the screen.                                                                           |
+| `- 2/3 cols`       | **Two-column sections only**: splits the two columns into a one-third / two-thirds ratio instead of an even 50 / 50 split.                                    |
+| `- AvFeature`      | **Features sections only:** image and text sit side by side, full-bleed with no padding. This includes full-width behaviour, so you do **not** add `- FullW`. |
+| `- ReverseFeature` | **Features sections only:** reverses the alternating image/text placement. Combine with `- AvFeature` for reversed full-bleed rows.                           |
 
 #### Title and text
 
@@ -1582,8 +1591,8 @@ blue **"Bulk import"** button (on desktop) that links straight to the tool.
 
 **Admins** (the small set of emails configured in `BULK_IMPORT_OPERATOR_EMAILS` — see
 [Bulk import settings](#bulk-import)) get one extra power: they can add a `user_id` column to the
-CSV to create listings **on behalf of other sellers**. For everyone else that column is ignored and
-rejected.
+CSV to create listings **on behalf of other sellers**. For everyone else, listings belong to the
+uploader; entering another seller's ID rejects the upload.
 
 **Key facts:**
 
@@ -1691,17 +1700,17 @@ my-listings.zip
 
 #### Optional core columns
 
-| Column             | Default          | What to enter                                                                                                                                                 |
-| ------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `user_id`          | The current user | **Admins only.** The Sharetribe UUID of the seller the listing should belong to. Leave empty for normal use — a non-admin who fills it in gets a clear error. |
-| `currency`         | `MXN`            | Currency code. Leave blank for MXN.                                                                                                                           |
-| `publish`          | `yes`            | `yes` to publish immediately, `no` to save as draft.                                                                                                          |
-| `stock`            | `1`              | Units available: a whole number, `0` or more. Leave it empty — the `av-listing` type sells one item per listing, and `0` imports the listing as sold out.     |
-| `shipping_enabled` | `true`           | `true` or `false`                                                                                                                                             |
-| `pickup_enabled`   | `false`          | `true` or `false`                                                                                                                                             |
-| `location_address` | _(empty)_        | Human-readable address (optional).                                                                                                                            |
-| `location_lat`     | _(empty)_        | Latitude number (optional, used for location search).                                                                                                         |
-| `location_lng`     | _(empty)_        | Longitude number (optional).                                                                                                                                  |
+| Column             | Default          | What to enter                                                                                                                                                                   |
+| ------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user_id`          | The current user | The Sharetribe UUID of the seller the listing should belong to. **Only admins may name another seller.** Leave empty for normal use; a non-admin may enter only their own UUID. |
+| `currency`         | `MXN`            | Currency code. Leave blank for MXN.                                                                                                                                             |
+| `publish`          | `yes`            | `yes` to publish the completed listing; `no` to leave it closed.                                                                                                                |
+| `stock`            | `1`              | Units available: a whole number, `0` or more. Leave it empty — the `av-listing` type sells one item per listing, and `0` imports the listing as sold out.                       |
+| `shipping_enabled` | `true`           | `true` or `false`                                                                                                                                                               |
+| `pickup_enabled`   | `false`          | `true` or `false`                                                                                                                                                               |
+| `location_address` | _(empty)_        | Human-readable address (optional).                                                                                                                                              |
+| `location_lat`     | _(empty)_        | Latitude number (optional, used for location search).                                                                                                                           |
+| `location_lng`     | _(empty)_        | Longitude number (optional).                                                                                                                                                    |
 
 > **About `user_id`.** Regular sellers should leave this column empty (or remove it) — every listing
 > is automatically created under your own account. Admins find a seller's UUID in Console → Manage →
@@ -1775,9 +1784,9 @@ the form asks for the value the next time someone saves the listing's details.
 > **Multi-value fields** (`pub_color`, `pub_all_sizes`, `pub_estilo`): separate multiple values with
 > a pipe character `|`. A single value is also valid. Example: `azul|negro|crema`
 
-> **Original price** (`pub_originalPrice`, `Precio Original`, or `Precio Original (MXN)`): optional. Write it
-> like the price (`650.00` or `$1,000.00`). An empty cell, or no such column, imports the listing
-> without an original price.
+> **Original price** (`pub_originalPrice`, `Precio Original`, or `Precio Original (MXN)`): optional.
+> Write it like the price (`650.00` or `$1,000.00`). An empty cell, or no such column, imports the
+> listing without an original price.
 
 > **Keys or names.** Each value can be the option key (`negro`, `todo-el-ano`, `levi-s`) or the name
 > shown in the listing form (`Negro`, `Todo el año`, `LEVI'S`). Capitals and accents don't matter,
@@ -1829,8 +1838,8 @@ fix them all in one pass and re-upload.
 
 This is different from the per-row errors you may see **while** an import is running. Once the
 pre-flight check passes, rows are created one by one; if an individual row fails at that stage (for
-example, an invalid colour value), it is reported in the errors table and the **other rows keep
-going**. Successful rows are not listed individually — when every row imports cleanly, the page
+example, a failed Sharetribe API request), it is reported in the errors table and the **other rows
+keep going**. Successful rows are not listed individually — when every row imports cleanly, the page
 shows a **View your listings** button that opens your listings page (`/listings`) instead. See
 [Troubleshooting](#87-troubleshooting) for the error cases.
 
@@ -1863,20 +1872,20 @@ This is the "missing values" check. It runs in two stages.
 
 **Per-row checks (every row is checked, and all problems are collected together):**
 
-| What is checked                 | Rule the row must satisfy                                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `title`                         | Not empty.                                                                                                         |
-| `description`                   | Not empty.                                                                                                         |
-| `price`                         | Reads as a **positive** number. A `$` sign and thousands separators are fine; `0`, negatives, and text are not.    |
-| `price` (minimum)               | At least the marketplace **minimum listing price** (Console; \$20.00 by default), the floor the listing form uses. |
-| Image columns                   | None are required. A row that leaves all four blank is imported with the placeholder image.                        |
-| Image filenames                 | Every filename referenced in the row **exists in the ZIP**. A typo or wrong extension fails here.                  |
-| `pub_*` keys                    | A `pub_*`/`pd_*` column does not use a reserved name (`__proto__`, `constructor`, `prototype`).                    |
-| Option values                   | Colour, size, brand, `género`, `estado`, `estilo`, `temporada`: each value is an option key or its form name.      |
-| Category                        | A category, then each subcategory level until there are none, forming a path that exists in Console.               |
-| `location_lat` / `location_lng` | If present, both are valid numbers.                                                                                |
-| `stock`                         | Empty defaults to `1`; otherwise must be a whole number that is zero or greater.                                   |
-| `user_id`                       | May only be filled in by an **admin**. A non-admin who sets it gets a clear error and the row is rejected.         |
+| What is checked                 | Rule the row must satisfy                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`                         | Not empty.                                                                                                                                 |
+| `description`                   | Not empty.                                                                                                                                 |
+| `price`                         | Reads as a **positive** number. A `$` sign and thousands separators are fine; `0`, negatives, and text are not.                            |
+| `price` (minimum)               | At least the marketplace **minimum listing price** (Console; \$20.00 by default), the floor the listing form uses.                         |
+| Image columns                   | None are required. A row that leaves all four blank is imported with the placeholder image.                                                |
+| Image filenames                 | Every filename referenced in the row **exists in the ZIP**. A typo or wrong extension fails here.                                          |
+| `pub_*` keys                    | A `pub_*`/`pd_*` column does not use a reserved name (`__proto__`, `constructor`, `prototype`).                                            |
+| Option values                   | Colour, size, brand, `género`, `estado`, `estilo`, `temporada`: each value is an option key or its form name.                              |
+| Category                        | A category, then each subcategory level until there are none, forming a path that exists in Console.                                       |
+| `location_lat` / `location_lng` | If present, both are valid numbers.                                                                                                        |
+| `stock`                         | Empty defaults to `1`; otherwise must be a whole number that is zero or greater.                                                           |
+| `user_id`                       | Only an **admin** may name another seller. A non-admin may leave it empty or enter their own UUID; another seller's ID rejects the upload. |
 
 **Option values and categories are checked here** (since 2026-10-16). The Sharetribe API does not
 check them: before that date a typo such as `pub_color = blu`, a name instead of a key, or a missing
@@ -1956,7 +1965,7 @@ columns.
 | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | "…requiere una sesión iniciada" error                                                                                          | You are signed out                                                               | Sign in to the marketplace and try again                                                                            |
 | "Token de acción… inválido o expirado"                                                                                         | The short-lived upload token expired                                             | Reload the page and start the upload again                                                                          |
-| `La sustitución de "user_id" no está permitida`                                                                                | A non-admin filled in the `user_id` column                                       | Remove the `user_id` column (your listings are created under you)                                                   |
+| `La sustitución de "user_id" no está permitida`                                                                                | A non-admin entered another seller's ID in `user_id`                             | Remove the `user_id` column (your listings are created under you)                                                   |
 | "El archivo es demasiado grande…" / "El ZIP supera tu límite…" / "Demasiadas imágenes" / "El CSV tiene … filas. Tu límite es…" | The import is over your tier's limit                                             | Split it into smaller batches, or ask an admin to run the larger import                                             |
 | "Demasiadas importaciones" (try again later)                                                                                   | You hit your hourly import limit                                                 | Wait up to an hour and try again (3/hr seller, 20/hr admin)                                                         |
 | "Demasiados intentos de importación"                                                                                           | Too many upload attempts in the last hour, including failed ones                 | Fix the file offline, then wait up to an hour (20 attempts/hr seller, 60/hr admin)                                  |
@@ -2012,7 +2021,8 @@ type: any signed-in user can buy.
 | `vendedor-tienda` | Tienda        | Store or brand    | Store wording, store-type tags, the Diseño Local menu, and fewer buyer menu entries (all below); sees the Tienda welcome popup; **cannot** set an original price. |
 
 Both types receive the seller welcome email after signing up, when that email is switched on
-([Section 18](#email-and-brevo)), and both are asked for a phone number at signup.
+([Section 18](#email-and-brevo)). Phone collection at signup is disabled for the first release,
+alongside WhatsApp notifications. Checkout and shipping-address forms still require a phone number.
 
 The type is chosen at signup and stored on the account. `vendedor-stock` is still recognized by the
 original-price rule in code, but no Console user type uses it; do not assign it. Ask the development
@@ -2348,7 +2358,7 @@ The checkout (step shown after the buyer clicks **Comprar ahora**) has these AV-
    buffer over the raw carrier cost. Prices are **not** set in the Console — they come from the
    carrier in real time. The **Pay** button stays disabled until a delivery option is chosen. When
    the server-only `ESHIP_WEB_DEBUG=true` flag is enabled, every raw carrier rate is also listed
-   below the cards; the list is hidden by default and in production.
+   below the cards. The list is hidden by default; keep this flag off in Live.
 3. **Confirm-with-seller notice** — an amber notice box sits directly below the two delivery
    options, reminding the buyer that same-day dispatch isn't guaranteed and that they should message
    the seller. It has a bold title line and a body line, both editable (`AVShippingSelector.notice*`
@@ -2589,8 +2599,9 @@ the wording.
   one item (quantity 1). Shipping is quoted at checkout, so the bag shows a "Shipping calculated at
   checkout" note rather than a shipping total. The item stays in the bag after checkout starts (in
   case the purchase is abandoned); the shopper can remove it manually.
-- **Sold or removed listings drop off automatically.** If a listing in the bag is later removed or
-  closed, it simply stops appearing — no action needed.
+- **Removed or closed listings stop appearing** when the bag next loads its listings. A published
+  listing with no stock may still appear. Adding it to the bag does not reserve it; availability is
+  checked at checkout.
 - **Nothing for the operator to manage.** Bags live in each visitor's browser; they do not appear in
   the Console and there is no admin screen for them.
 
@@ -2678,9 +2689,10 @@ the profile dropdown, the mobile menu and the account sidebar, and need no confi
 | **Mi Balance** (`/my-balance`)    | A seller summary — **Ganancias Totales**, **Pendiente** and **Canceladas**, for all time or this month — and the list of sales with gross and net amounts and status, filterable by status and date. |
 
 My Balance is calculated from the seller's Archivo Vintach transactions; it is not read from Stripe,
-so it does not show bank transfers or Stripe's own payout schedule. The totals refresh at most once
-a minute: after a sale is completed or cancelled, they catch up within about a minute, even without
-reloading the page (the transaction list underneath updates straight away).
+so it does not show bank transfers or Stripe's own payout schedule. Once the cached totals are a
+minute old, they refresh on the next page load, return visit, filter change or pagination change.
+The transaction list refreshes on those page loads too. Leaving the page open does not refresh it
+automatically.
 
 ### My Purchases, My Sales and My Balance wording
 
@@ -2970,18 +2982,18 @@ and the server, but can still be read through the API.
 
 ### On listings
 
-| Field                                                                                    | Kind     | Set by               | Meaning                                                                                                                | Edit by hand?                               |
-| ---------------------------------------------------------------------------------------- | -------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `categoryLevel1`, `categoryLevel2`, `categoryLevel3`                                     | Public   | Seller / bulk import | The listing's category path ([Section 2](#2-listing-categories))                                                       | Only with valid IDs, all levels             |
-| `color`, `all_sizes`, `brand`, `genero`, `estado`, `estilo`, `temporada`                 | Public   | Seller / bulk import | Listing field values — option **keys** ([Section 3](#3-listing-fields))                                                | Only with valid keys                        |
-| `tags`                                                                                   | Metadata | Operator             | Curation tags such as `hot-list` ([3.8](#38-tags-curation-field))                                                      | Yes — that is how tags are set              |
-| `originalPrice`                                                                          | Public   | Seller (Persona)     | Struck-through "was" price, as amount in centavos and currency                                                         | No — the seller edits it in the form        |
-| `avPackageSize`                                                                          | Public   | Seller / operator    | `S`, `M`, `L` or `especial` ([Package sizes](#package-sizes))                                                          | Yes, for `especial` or to correct a size    |
-| `avPackageSizeLocked`                                                                    | Public   | Operator             | `true` stops the seller changing the package size                                                                      | Yes                                         |
-| `avPlaceholderImage`, `avPlaceholderImageId`                                             | Public   | Bulk import          | The listing still has the placeholder photo; cleared automatically when real photos replace it ([8.4](#image-columns)) | No                                          |
-| `imageSlots`                                                                             | Public   | Older photo step     | Captions for a four-slot photo layout; not written by the current `av-listing` form                                    | No                                          |
-| `listingType`, `transactionProcessAlias`, `unitType`, `shippingEnabled`, `pickupEnabled` | Public   | The app              | Standard Sharetribe settings that tie the listing to its type and order process                                        | **No** — engineering only                   |
-| `avBulkImport`                                                                           | Metadata | Bulk import          | Fingerprint of the CSV row that created the listing, used to skip rows already imported                                | **No** — duplicate protection depends on it |
+| Field                                                                                    | Kind     | Set by                         | Meaning                                                                                                                | Edit by hand?                                      |
+| ---------------------------------------------------------------------------------------- | -------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `categoryLevel1`, `categoryLevel2`, `categoryLevel3`                                     | Public   | Seller / bulk import           | The listing's category path ([Section 2](#2-listing-categories))                                                       | Only with valid IDs, all levels                    |
+| `color`, `all_sizes`, `brand`, `genero`, `estado`, `estilo`, `temporada`                 | Public   | Seller / bulk import           | Listing field values — option **keys** ([Section 3](#3-listing-fields))                                                | Only with valid keys                               |
+| `tags`                                                                                   | Metadata | Operator                       | Curation tags such as `hot-list` ([3.8](#38-tags-curation-field))                                                      | Yes — that is how tags are set                     |
+| `originalPrice`                                                                          | Public   | Seller (Persona) / bulk import | Struck-through "was" price, as amount in centavos and currency ([8.4](#extended-data-columns-pub_-prefix))             | No — use the listing form; CSV sets it on creation |
+| `avPackageSize`                                                                          | Public   | Seller / operator              | `S`, `M`, `L` or `especial` ([Package sizes](#package-sizes))                                                          | Yes, for `especial` or to correct a size           |
+| `avPackageSizeLocked`                                                                    | Public   | Operator                       | `true` stops the seller changing the package size                                                                      | Yes                                                |
+| `avPlaceholderImage`, `avPlaceholderImageId`                                             | Public   | Bulk import                    | The listing still has the placeholder photo; cleared automatically when real photos replace it ([8.4](#image-columns)) | No                                                 |
+| `imageSlots`                                                                             | Public   | Older photo step               | Captions for a four-slot photo layout; not written by the current `av-listing` form                                    | No                                                 |
+| `listingType`, `transactionProcessAlias`, `unitType`, `shippingEnabled`, `pickupEnabled` | Public   | The app                        | Standard Sharetribe settings that tie the listing to its type and order process                                        | **No** — engineering only                          |
+| `avBulkImport`                                                                           | Metadata | Bulk import                    | Fingerprint of the CSV row that created the listing, used to skip rows already imported                                | **No** — duplicate protection depends on it        |
 
 ### On users
 
@@ -3082,8 +3094,9 @@ rate, follow [19.6](#196-commission-rate-changes).
 for the provider fixed fee: at 22 % plus \$15.00 that is at least \$19.24, and Archivo Vintach uses
 **\$20.00** in both Test and Live. The listing form and bulk import both refuse prices below it. If
 the minimum is ever set too low, a sale still completes, but the fixed fee is reduced to whatever is
-left after the percentage (down to zero) and the server logs `Provider fixed fee clamped`. Raising
-the commission percentage or the fixed fee means raising the minimum too.
+left after the percentage (down to zero) and the server logs `Provider fixed fee clamped`. Recheck
+the minimum whenever either fee changes: the current \$20.00 minimum supports the \$15.00 fixed fee
+with a percentage up to 25 %.
 
 ### Bulk import
 
@@ -3324,9 +3337,10 @@ investigating a listing:
 - delivery/package-size behavior and seller shipping origin; and
 - tags such as `hot-list` only when the listing is intentionally curated.
 
-The `color`, `all_sizes`, and `brand` option lists are owned by application configuration. Creating
-different enum options in Console will not override those code-owned lists. Escalate changes to
-those option sets to development.
+The `color` and `all_sizes` option lists are owned by application configuration; Console options
+cannot override them. For `brand`, Console options are merged with the code list and Console wins
+for matching keys ([3.6](#36-marca-brand-field)). Operators can add brands and edit their labels;
+changes to colors, sizes, or removal of a code-defined brand need development.
 
 Use the current Console's close/unpublish/moderation action for a policy violation or unsafe
 listing. Closed, deleted, draft, or otherwise unpublished listings do not belong in curated

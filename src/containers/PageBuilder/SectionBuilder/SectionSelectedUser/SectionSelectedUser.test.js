@@ -39,8 +39,20 @@ describe('SectionSelectedUser', () => {
   it('renders a card for each user', () => {
     const users = [makeUser('u-1', 'Ana García'), makeUser('u-2', 'Beatriz López')];
     render(<SectionSelectedUser {...defaultProps} users={users} />);
-    expect(screen.getByText('Ana García')).toBeInTheDocument();
-    expect(screen.getByText('Beatriz López')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ana García' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Beatriz López' })).toBeInTheDocument();
+  });
+
+  it('shows the block title as card text, and no text for a block without one', () => {
+    const users = [makeUser('u-1', 'Ana García'), makeUser('u-2', 'Beatriz López')];
+    const blocks = [
+      { blockId: 'b1', blockName: 'u-1', title: { fieldType: 'heading3', content: 'Closet Ana' } },
+      { blockId: 'b2', blockName: 'u-2' },
+    ];
+    render(<SectionSelectedUser {...defaultProps} users={users} blocks={blocks} />);
+    expect(screen.getByText('Closet Ana')).toBeInTheDocument();
+    expect(screen.queryByText('Ana García')).toBeNull();
+    expect(screen.queryByText('Beatriz López')).toBeNull();
   });
 
   it('matches snapshot with empty users', () => {

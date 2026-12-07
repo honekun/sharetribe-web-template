@@ -243,8 +243,8 @@ there belong upstream — e.g. `DeleteAccountForm`'s `<span role="button">` rese
 | `SectionSelectedListings`    | `av-selections`                           | block `blockName` = listing UUID                    |
 | `SectionRecommendedListings` | `av-recommendeds`                         | block names = listing UUIDs                         |
 | `SectionTagCatListings`      | `av-tag-listings`                         | first block `blockName` = `tag:<v>`/`cat:<v>`/plain |
-| `SectionSelectedCat`         | `av-selected-cats`                        | AVCategoryCard; block = category id + title + media |
-| `SectionSelectedUser`        | `avSelectedUsers` / `av-selected-users-*` | block name = user UUID; block media/title override  |
+| `SectionSelectedCat`         | `av-selected-cats`                        | AVCategoryCard; block title is the only card text   |
+| `SectionSelectedUser`        | `avSelectedUsers` / `av-selected-users-*` | block name = user UUID; title is the only card text |
 | `SectionInstaGrid`           | `avInstaGrid` / `av-insta-grid-*`         | 2–6 col image grid                                  |
 
 **Custom blocks** (`BlockBuilder/`). Upstream's `BlockBuilder.js`, `BlockDefault.js` and
